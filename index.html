@@ -1,82 +1,36 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b36">
-  <meta name="description" content="כל זמני התפילות והמניינים בבתי הכנסת ברמלה, במקום אחד.">
-  <title>מניינים ברמלה | זמני תפילה</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="description" content="כל זמני התפילות, שיעורי התורה והמניינים בבתי הכנסת ברמלה, במקום אחד.">
+  <title>מניינים ברמלה | זמני תפילה ושיעורי תורה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="topline"></div>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="מניינים ברמלה - דף הבית">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <span><strong>מניינים ברמלה</strong><small>מוצאים זמן לתפילה</small></span>
-    </a>
-    <nav class="header-nav" aria-label="ניווט ראשי">
-      <a href="#upcoming">המניינים הקרובים</a>
-      <a href="#synagogues">בתי הכנסת</a>
-    </nav>
-    <a class="admin-link" href="admin.html"><span aria-hidden="true">⚙</span> כניסת מנהל</a>
+    <a class="brand" href="index.html" aria-label="מניינים ברמלה - דף הבית"><span class="brand-mark">✦</span><span><strong>מניינים ברמלה</strong><small>מוצאים זמן לתפילה</small></span></a>
+    <nav class="header-nav" aria-label="ניווט ראשי"><a href="#upcoming">המניינים הקרובים</a><a href="#synagogues">בתי הכנסת</a><a href="#lessons" id="lessons-nav" hidden>שיעורי תורה</a><a href="#notices" id="notices-nav" hidden>מודעות</a></nav>
+    <a class="admin-link" href="admin.html"><span>⚙</span> כניסת מנהל</a>
   </header>
-
   <main>
     <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> כל המניינים במקום אחד</div>
-        <h1>התפילה שלך.<br><span>בזמן שלך.</span></h1>
-        <p>כל זמני התפילות בבתי הכנסת ברמלה, מסודרים ונגישים. מוצאים מניין קרוב ויוצאים לדרך.</p>
-        <a class="hero-cta" href="#synagogues">מצאו את המניין שלכם <span aria-hidden="true">←</span></a>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-sun"></div>
-        <div class="art-building">
-          <div class="dome"></div><div class="building-body"><div class="arch arch-one"></div><div class="arch arch-two"></div><div class="arch arch-three"></div></div>
-          <div class="building-base"></div>
-        </div>
-        <div class="art-star star-one">✦</div><div class="art-star star-two">✧</div>
-        <div class="art-caption">רמלה · עיר של קהילות</div>
-      </div>
+      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> כל המניינים במקום אחד</div><h1>התפילה שלך.<br><span>בזמן שלך.</span></h1><p>כל זמני התפילות בבתי הכנסת ברמלה, מסודרים ונגישים. מוצאים מניין קרוב ויוצאים לדרך.</p><a class="hero-cta" href="#synagogues">מצאו את המניין שלכם <span>←</span></a></div>
+      <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="art-building"><div class="dome"></div><div class="building-body"><div class="arch arch-one"></div><div class="arch arch-two"></div><div class="arch arch-three"></div></div><div class="building-base"></div></div><div class="art-star star-one">✦</div><div class="art-star star-two">✧</div><div class="art-caption">רמלה · עיר של קהילות</div></div>
       <div class="hero-bottom"><span id="today">טוען תאריך…</span><span class="hero-bottom-line"></span><span>זמני תפילה מעודכנים על ידי הקהילה</span></div>
     </section>
-
-    <section class="section upcoming-section" id="upcoming">
-      <div class="section-heading">
-        <div><div class="section-kicker">לאן ממשיכים מכאן?</div><h2>המניינים הקרובים</h2></div>
-        <span class="live-label"><i></i> להיום</span>
-      </div>
-      <div id="upcoming-list" class="upcoming-grid" aria-live="polite"><div class="loading-card">מכינים את זמני התפילה…</div></div>
+    <section class="section upcoming-section" id="upcoming"><div class="section-heading"><div><div class="section-kicker">לאן ממשיכים מכאן?</div><h2>המניינים הקרובים</h2></div><span class="live-label"><i></i> להיום</span></div><div id="upcoming-list" class="upcoming-grid"><div class="loading-card">מכינים את זמני התפילה…</div></div></section>
+    <section class="section" id="notices" hidden><div class="section-heading"><div><div class="section-kicker">מה חדש בקהילה?</div><h2>מודעות ועדכונים</h2><p class="section-description">הודעות חשובות ועדכונים לתושבי הקהילה.</p></div></div><div id="notice-list" class="notice-grid"></div></section>
+    <section class="section" id="lessons" hidden><div class="section-heading"><div><div class="section-kicker">לומדים ומתחזקים</div><h2>שיעורי תורה</h2><p class="section-description">זמני שיעורים ומקומות לימוד ברחבי רמלה.</p></div></div><div id="lesson-list" class="lesson-grid"></div></section>
+    <section class="section synagogues-section" id="synagogues"><div class="section-heading directory-heading"><div><div class="section-kicker">מכירים את המקום שלכם</div><h2>בתי הכנסת ברמלה</h2><p class="section-description">חפשו לפי שם, כתובת או נוסח תפילה.</p></div><div class="directory-count" id="result-count"></div></div>
+      <div class="filters"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="איזה בית כנסת מחפשים?" autocomplete="off"><kbd>⌘ K</kbd></label><div class="filter-pills" role="group" aria-label="סינון לפי תפילה"><button class="filter-pill active" data-filter="all" type="button">הכול</button><button class="filter-pill" data-filter="שחרית" type="button">שחרית</button><button class="filter-pill" data-filter="מנחה" type="button">מנחה</button><button class="filter-pill" data-filter="ערבית" type="button">ערבית</button></div></div>
+      <div id="synagogue-list" class="synagogue-grid"><div class="loading-card">טוענים בתי כנסת…</div></div><div id="empty-state" class="empty-state" hidden><span>⌕</span><strong>לא מצאנו תוצאות</strong><p>נסו לשנות את מילות החיפוש או את הסינון.</p><button id="reset-filters" type="button">ניקוי החיפוש</button></div>
     </section>
-
-    <section class="section synagogues-section" id="synagogues">
-      <div class="section-heading directory-heading">
-        <div><div class="section-kicker">מכירים את המקום שלכם</div><h2>בתי הכנסת ברמלה</h2><p class="section-description">חפשו לפי שם, כתובת או נוסח תפילה.</p></div>
-        <div class="directory-count" id="result-count"></div>
-      </div>
-      <div class="filters">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="איזה בית כנסת מחפשים?" autocomplete="off"><kbd>⌘ K</kbd></label>
-        <div class="filter-pills" role="group" aria-label="סינון לפי תפילה">
-          <button class="filter-pill active" data-filter="all" type="button">הכול</button>
-          <button class="filter-pill" data-filter="שחרית" type="button">שחרית</button>
-          <button class="filter-pill" data-filter="מנחה" type="button">מנחה</button>
-          <button class="filter-pill" data-filter="ערבית" type="button">ערבית</button>
-        </div>
-      </div>
-      <div id="synagogue-list" class="synagogue-grid"><div class="loading-card">טוענים בתי כנסת…</div></div>
-      <div id="empty-state" class="empty-state" hidden><span>⌕</span><strong>לא מצאנו תוצאות</strong><p>נסו לשנות את מילות החיפוש או את הסינון.</p><button id="reset-filters" type="button">ניקוי החיפוש</button></div>
-    </section>
-
-    <section class="community-banner">
-      <div class="community-icon">✧</div><div><strong>יש שינוי בזמן התפילה?</strong><p>עדכון נכון עוזר לכל המתפללים להגיע בזמן.</p></div><a href="admin.html">עדכון פרטים <span>←</span></a>
-    </section>
+    <section class="community-banner"><div class="community-icon">✧</div><div><strong>יש שינוי בזמן התפילה?</strong><p>עדכון נכון עוזר לכל המתפללים להגיע בזמן.</p></div><a href="admin.html">עדכון פרטים <span>←</span></a></section>
   </main>
   <footer class="site-footer"><a class="footer-brand" href="#">מניינים ברמלה</a><span>נבנה כדי להקל על הדרך לתפילה</span><a href="admin.html">ניהול האתר</a></footer>
   <script src="app.js"></script>
-</body>
-</html>
+</body></html>
