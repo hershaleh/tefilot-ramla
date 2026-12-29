@@ -7,7 +7,7 @@
   <title>מניינים ברמלה | זמני תפילה ושיעורי תורה</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=maps-fix-20261229c">
+  <link rel="stylesheet" href="style.css?v=mobile-map-20261229d">
 </head>
 <body>
   <div class="topline"></div>
@@ -26,6 +26,6 @@
     </section>
     <section class="community-banner"><div class="community-icon">✧</div><div><strong>יש שינוי בזמן התפילה?</strong><p>עדכון נכון עוזר לכל המתפללים להגיע בזמן.</p></div><a href="admin.html">עדכון פרטים <span>←</span></a></section>
   </main>
-  <footer class="site-footer"><a class="footer-brand" href="#">מניינים ברמלה</a><span>נבנה כדי להקל על הדרך לתפילה</span><a href="admin.html">ניהול האתר</a></footer>
-  <dialog id="map-modal" class="map-modal"><div class="map-modal-panel"><button type="button" class="modal-close map-close" aria-label="סגירה">×</button><div class="map-modal-heading"><span class="section-kicker">איך מגיעים?</span><h2 id="map-title">מיקום בית הכנסת</h2><p id="map-address"></p></div><iframe id="map-frame" title="מפת מיקום" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="map-actions"><a id="google-nav" target="_blank" rel="noopener">ניווט ב־Google Maps</a><a id="waze-nav" target="_blank" rel="noopener">ניווט ב־Waze</a><a id="apple-nav" target="_blank" rel="noopener">Apple Maps</a><a id="shared-map" target="_blank" rel="noopener" hidden>המיקום המקורי מ־Google Maps</a></div></div></dialog><script src="app.js?v=maps-fix-20261229c"></script>
+  <footer class="site-footer"><a class="footer-brand" href="#">מניינים ברמלה</a><span>נבנה כדי להקל על הדרך לתפילה</span><button id="share-site" class="share-site-button" type="button">↗ שיתוף האתר</button><a href="admin.html">ניהול האתר</a></footer>
+  <dialog id="map-modal" class="map-modal"><div class="map-modal-panel"><button type="button" class="modal-close map-close" aria-label="סגירה">×</button><div class="map-modal-heading"><span class="section-kicker">איך מגיעים?</span><h2 id="map-title">מיקום בית הכנסת</h2><p id="map-address"></p></div><iframe id="map-frame" title="מפת מיקום ב־Google Maps" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="map-unavailable" class="map-unavailable" hidden>לא ניתן להציג תצוגה מקדימה של קישור השיתוף הזה. אפשר לפתוח את המיקום ישירות ב־Google Maps.</p><div class="map-actions"><a id="google-nav" target="_blank" rel="noopener">פתיחה ב־Google Maps</a></div></div></dialog><script src="app.js?v=mobile-map-20261229d"></script>
 </body></html>
