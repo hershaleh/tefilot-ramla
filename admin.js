@@ -109,6 +109,7 @@ $('form').addEventListener('submit', event => {
   event.preventDefault();
   const name = $('name').value.trim();
   if (!name) return;
+  const wasEditing = Boolean(editingId);
   const record = {
     id: editingId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
     name,
@@ -125,7 +126,7 @@ $('form').addEventListener('submit', event => {
   else data.push(record);
   saveLocal();
   resetForm();
-  showToast(editingId ? 'פרטי בית הכנסת עודכנו' : 'בית הכנסת נוסף בהצלחה');
+  showToast(wasEditing ? 'פרטי בית הכנסת עודכנו' : 'בית הכנסת נוסף בהצלחה');
   $('synagogue-management').scrollIntoView({behavior:'smooth'});
 });
 $('synagogue-table').addEventListener('click', event => {
