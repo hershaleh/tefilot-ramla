@@ -262,3 +262,28 @@ button:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){
  .admin-body *,.admin-body *:before,.admin-body *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* Synagogue create/edit modal */
+body.modal-open{overflow:hidden}
+.editor-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(10px,3vh,30px);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s,visibility .25s}
+.editor-modal.open{visibility:visible;opacity:1;pointer-events:auto}
+.editor-modal-backdrop{position:absolute;inset:0;background:rgba(9,27,32,.68);backdrop-filter:blur(7px);animation:modal-backdrop-in .25s both}
+.editor-modal .editor-panel{position:relative;z-index:1;width:min(1120px,100%);max-width:1120px;max-height:94vh;overflow:auto;margin:0;padding:36px 42px 30px;border:1px solid #e4e9e2;border-radius:22px;box-shadow:0 30px 100px #06191f55;transform:translateY(22px) scale(.985);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.editor-modal.open .editor-panel{transform:translateY(0) scale(1)}
+.editor-heading-actions{display:flex;align-items:center;gap:12px}
+.modal-close{width:43px;height:43px;display:grid;place-items:center;border:1px solid #e7ebe5;border-radius:12px;background:#f8faf7;color:#526760;font-size:27px;line-height:1;cursor:pointer}
+.modal-close:hover{background:#f2e9df;border-color:#e4d4b8;color:#7e6038;transform:rotate(90deg)}
+.editor-modal .form-actions:last-child{position:sticky;bottom:-30px;background:linear-gradient(180deg,#ffffffed,#fff 25%);padding:20px 0 8px;z-index:3}
+@keyframes modal-backdrop-in{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){
+ .editor-modal{padding:0;place-items:stretch}
+ .editor-modal-backdrop{backdrop-filter:blur(4px)}
+ .editor-modal .editor-panel{width:100%;max-width:none;max-height:100dvh;height:100dvh;border-radius:0;padding:22px 17px 24px}
+ .editor-modal .panel-heading{flex-direction:row;align-items:center}
+ .editor-modal .panel-heading h2{font-size:23px}
+ .editor-heading-actions{gap:8px}
+ .modal-close{width:39px;height:39px;flex:0 0 39px}
+ .editor-modal .form-actions:last-child{bottom:-24px}
+}
+@media(prefers-reduced-motion:reduce){.editor-modal,.editor-modal *{transition:none!important;animation:none!important}}
