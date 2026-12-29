@@ -427,3 +427,9 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
 .share-site-button:hover{background:#edf4ed;transform:translateY(-2px)}
 .map-unavailable{padding:24px 18px;border:1px dashed #d8e1d9;border-radius:14px;background:#f7faf7;color:#60756b;text-align:center}
 .map-unavailable[hidden],#map-frame[hidden]{display:none!important}
+
+/* Direct Waze link entered in synagogue management */
+.synagogue-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.waze-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 16px;border:1px solid #d8e2dc;border-radius:12px;background:#f4f8f5;color:#315d4d;text-decoration:none;font-weight:800;font-size:13px;transition:transform .2s,background .2s,box-shadow .2s}
+.waze-link:hover{transform:translateY(-2px);background:#eaf3ed;box-shadow:0 7px 18px #183b2b16}
+@media(max-width:760px){.synagogue-actions{display:grid;grid-template-columns:1fr}.waze-link{width:100%;min-height:46px}}
