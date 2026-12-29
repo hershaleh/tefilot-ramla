@@ -375,3 +375,19 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
 .admin-body #notice-form .field{width:100%!important}
 .admin-body #notice-form .form-actions{width:100%!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;flex-wrap:wrap!important}
 @media(max-width:760px){.admin-body #notice-form{padding:16px!important;gap:0!important}.admin-body #notice-form>.notice-urgent-toggle{margin-bottom:17px!important}.admin-body #notice-form .form-actions{flex-direction:column!important;align-items:stretch!important}}
+
+/* Modern accessible switches and checkboxes */
+.admin-body .toggle-setting{position:relative;cursor:pointer;user-select:none}
+.admin-body .toggle-setting input[type=checkbox]{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;inset-inline-start:20px;top:50%;margin:0;pointer-events:none}
+.admin-body .toggle-setting .toggle-track{position:relative;display:inline-flex!important;align-items:center;flex:0 0 52px;width:52px;height:30px;border-radius:999px;background:#d9e0db;border:1px solid #cbd5ce;transition:background .22s,border-color .22s,box-shadow .22s;box-shadow:inset 0 1px 2px #102b3612}
+.admin-body .toggle-setting .toggle-track:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #102b3630;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.admin-body .toggle-setting input:checked+.toggle-track{background:#39765e;border-color:#39765e}
+.admin-body .toggle-setting input:checked+.toggle-track:after{transform:translateX(-22px)}
+.admin-body .toggle-setting input:focus-visible+.toggle-track{outline:3px solid #c69b5577;outline-offset:3px}
+.admin-body .toggle-setting:has(input:checked){border-color:#cddfd2;background:#f4faf5}
+.admin-body #notice-management:has(#notices-enabled:not(:checked)){padding-bottom:22px}
+.admin-body #notice-management:has(#notices-enabled:not(:checked)) #notice-form,
+.admin-body #notice-management:has(#notices-enabled:not(:checked)) #notice-table{display:none!important}
+.admin-body #notice-management:has(#notices-enabled:not(:checked)) .panel-heading{margin-bottom:18px}
+.admin-body #notice-management:has(#notices-enabled:not(:checked))>.toggle-setting{margin-bottom:0!important}
+@media(prefers-reduced-motion:reduce){.admin-body .toggle-setting .toggle-track,.admin-body .toggle-setting .toggle-track:after{transition:none!important}}
