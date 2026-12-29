@@ -1,4 +1,15 @@
-import { json, fail, isAdmin, sameOrigin, github, encodeText, OWNER, SITE_REPO } from "../_shared/github.js";
+import { json, fail, isAdmin, sameOrigin, github, PRIVATE_REPO, OWNER } from "../_shared/github.js";
+export async function onRequestGet({ request, env }) {
+  const name = new URL(request.url).searchParams.get("name") || "";
+  if (!/^[a-f0-9-]{36}\.webp$/i.test(name)) return fail("תמונה לא נמצאה.", 404);
+  const r = await github("/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/notice-images/" + name, env);
+  if (!r.ok) return fail("תמונה לא נמצאה.", 404);
+  const file = await r.json();
+  if (!file.content) return fail("לא ניתן לטעון את התמונה.", 502);
+  const raw = atob(file.content.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+  return new Response(bytes, { headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } });
+}
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return fail("בקשה לא מורשית.", 403);
   if (!(await isAdmin(request, env))) return fail("נדרשת התחברות מנהל.", 401);
@@ -9,11 +20,11 @@ export async function onRequestPost({ request, env }) {
   const binary = atob(match[1]);
   if (binary.length > 700000) return fail("התמונה גדולה מדי. יש להקטין אותה ולנסות שוב.", 413);
   const name = crypto.randomUUID() + ".webp";
-  const path = "uploads/notices/" + name;
-  const r = await github("/repos/" + OWNER + "/" + SITE_REPO + "/contents/" + path, env, {
+  const path = "notice-images/" + name;
+  const r = await github("/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/" + path, env, {
     method: "PUT", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: "Upload notice image", content: match[1], branch: "main" })
   });
-  if (!r.ok) return fail("העלאת התמונה ל־GitHub נכשלה (" + r.status + ").", 502);
-  return json({ url: "https://raw.githubusercontent.com/" + OWNER + "/" + SITE_REPO + "/main/" + path });
+  if (!r.ok) return fail("העלאת התמונה למאגר הפרטי נכשלה (" + r.status + ").", 502);
+  return json({ url: "/api/image?name=" + name });
 }
