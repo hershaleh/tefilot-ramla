@@ -6,12 +6,12 @@ function favorites(){try{return JSON.parse(localStorage.getItem(FAVORITES_KEY)||
 function mapTarget(s){
  const raw=String(s.mapUrl||'').trim();let u;try{u=new URL(raw)}catch{return {query:'',coords:'',exact:false}}
  const source=u.href;let coords='',query='';
- let m=source.match(/@(-?\\d+(?:\\.\\d+)?),\\s*(-?\\d+(?:\\.\\d+)?)/);
- if(!m)m=source.match(/!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)/);
- if(!m)m=source.match(/[?&](?:q|query|destination|ll)=(-?\\d+(?:\\.\\d+)?)[,%20]+(-?\\d+(?:\\.\\d+)?)/i);
+ let m=source.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+ if(!m)m=source.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+ if(!m)m=source.match(/[?&](?:q|query|destination|ll)=(-?\d+(?:\.\d+)?)[,%20]+(-?\d+(?:\.\d+)?)/i);
  if(m)coords=m[1]+','+m[2];
- for(const key of ['q','query','destination']){const v=u.searchParams.get(key);if(v&&!/^[-+]?\\d+(?:\\.\\d+)?[, ]+[-+]?\\d+(?:\\.\\d+)?$/.test(v)){query=v;break}}
- if(!query){m=u.pathname.match(/\\/maps\\/(?:place|search)\\/([^/]+)/i)||u.pathname.match(/\\/place\\/([^/]+)/i);if(m)try{query=decodeURIComponent(m[1].replace(/\\+/g,' '))}catch{}}
+ for(const key of ['q','query','destination']){const v=u.searchParams.get(key);if(v&&!/^[-+]?\d+(?:\.\d+)?[, ]+[-+]?\d+(?:\.\d+)?$/.test(v)){query=v;break}}
+ if(!query){m=u.pathname.match(/\/maps\/(?:place|search)\/([^/]+)/i)||u.pathname.match(/\/place\/([^/]+)/i);if(m)try{query=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}}
  return {query,coords,exact:!!(coords||query)}
 }
 function mapEmbedUrl(target){const q=target.coords||target.query;return q?'https://www.google.com/maps?output=embed&q='+encodeURIComponent(q):''}
@@ -37,7 +37,7 @@ async function init(){try{const response=await fetch('data.json',{cache:'no-stor
 $('search').addEventListener('input',renderSynagogues);$('nusach-filter').addEventListener('change',renderSynagogues);$('favorites-only').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on);renderSynagogues()});
 document.querySelectorAll('.filter-pill[data-filter]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
 $('reset-filters').addEventListener('click',()=>{$('search').value='';$('nusach-filter').value='';$('favorites-only').setAttribute('aria-pressed','false');setFilter('all')});
-$('synagogue-list').addEventListener('click',async e=>{const fav=e.target.closest('[data-favorite]'),map=e.target.closest('[data-map]');if(fav){const id=fav.dataset.favorite,arr=favorites(),next=arr.includes(id)?arr.filter(x=>x!==id):[...arr,id];localStorage.setItem(FAVORITES_KEY,JSON.stringify(next));renderSynagogues()}if(map){const s=synagogues.find(x=>x.id===map.dataset.map);if(s)openMap(s)});
+$('synagogue-list').addEventListener('click',async e=>{const fav=e.target.closest('[data-favorite]'),map=e.target.closest('[data-map]');if(fav){const id=fav.dataset.favorite,arr=favorites(),next=arr.includes(id)?arr.filter(x=>x!==id):[...arr,id];localStorage.setItem(FAVORITES_KEY,JSON.stringify(next));renderSynagogues()}if(map){const s=synagogues.find(x=>x.id===map.dataset.map);if(s)openMap(s)}});
 $('map-modal').addEventListener('click',e=>{if(e.target===$('map-modal')||e.target.closest('.map-close'))$('map-modal').close()});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){$('search').focus();e.preventDefault()}});
 $('share-site').addEventListener('click',async()=>{const shareData={title:'מניינים ברמלה',text:'זמני תפילה ושיעורי תורה בבתי הכנסת ברמלה',url:location.origin+location.pathname};try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.url);$('share-site').textContent='✓ הקישור הועתק'}else window.prompt('העתיקו את הקישור לאתר:',shareData.url)}catch(e){if(e.name!=='AbortError')window.prompt('העתיקו את הקישור לאתר:',shareData.url)}});
