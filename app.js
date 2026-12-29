@@ -1,7 +1,5 @@
 const $=id=>document.getElementById(id);
 let synagogues=[],activeFilter='all',siteData={};
-const today=new Date();
-$('today').textContent=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(today);
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function getUpcoming(){const now=new Date(),out=[];synagogues.forEach(s=>Object.entries(s.prayers||{}).forEach(([type,times])=>(times||[]).forEach(time=>{const [h,m]=time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>=now)out.push({synagogue:s,type,time,date:d});})));return out.sort((a,b)=>a.date-b.date).slice(0,6);}
 function renderUpcoming(){const items=getUpcoming();$('upcoming-list').innerHTML=items.map((x,i)=>'<article class="upcoming-card motion-card" style="--i:'+i+'"><div class="upcoming-time">'+escapeHtml(x.time)+'</div><div class="upcoming-info"><strong>'+escapeHtml(x.synagogue.name)+'</strong><span>'+escapeHtml(x.synagogue.address||'רמלה')+'</span><span class="upcoming-type">'+escapeHtml(x.type)+'</span></div></article>').join('');}
