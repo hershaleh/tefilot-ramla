@@ -48,7 +48,7 @@ function renderSynagogues(){
 }
 function renderNotices(items,enabled){
  const visible=enabled?(items||[]).filter(x=>x.title||x.body||x.image):[],urgent=visible.filter(x=>x.urgent),regular=visible.filter(x=>!x.urgent);
- const markup=(x,i)=>'<article class="notice-card motion-card '+(x.urgent?'urgent-notice':'')+'" style="--i:'+i+'">'+(x.image?'<img class="notice-image" src="'+escapeHtml(x.image)+'" alt="'+escapeHtml(x.title||'מודעה')+'" loading="lazy">':'')+'<div class="notice-mark">'+(x.urgent?'‼':'!')+'</div><div class="content-card-body"><h3>'+escapeHtml(x.title||'מודעה')+'</h3>'+(x.body?'<p>'+escapeHtml(x.body)+'</p>':'')+(x.date?'<small>'+escapeHtml(x.date)+'</small>':'')+'</div></article>';
+ const markup=(x,i)=>'<article class="notice-card motion-card '+(x.urgent?'urgent-notice':'')+'" style="--i:'+i+'"><div class="notice-mark">'+(x.urgent?'‼':'!')+'</div><div class="content-card-body">'+(x.image?'<img class="notice-image" src="'+escapeHtml(x.image)+'" alt="'+escapeHtml(x.title||'מודעה')+'" loading="lazy">':'')+'<h3>'+escapeHtml(x.title||'מודעה')+'</h3>'+(x.body?'<p>'+escapeHtml(x.body)+'</p>':'')+(x.date?'<small>'+escapeHtml(x.date)+'</small>':'')+'</div></article>';
  $('urgent-notices').hidden=!urgent.length;$('urgent-notice-list').innerHTML=urgent.map(markup).join('');
  $('notices').hidden=!regular.length;$('notices-nav').hidden=!regular.length;$('notice-list').innerHTML=regular.map(markup).join('');
 }
