@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let synagogues=[],activeFilter='all',siteData={};
 const FAVORITES_KEY='ramla-prayer-favorites';
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g',c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function favorites(){try{return JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]')}catch{return[]}}
 function destination(s){return s.latitude&&s.longitude?s.latitude+','+s.longitude:(s.address||s.name+', רמלה')}
 function mapLinks(s){const d=encodeURIComponent(destination(s));return {google:'https://www.google.com/maps/dir/?api=1&destination='+d,waze:s.latitude&&s.longitude?'https://waze.com/ul?ll='+encodeURIComponent(s.latitude+','+s.longitude)+'&navigate=yes':'https://waze.com/ul?q='+d+'&navigate=yes',apple:'https://maps.apple.com/?daddr='+d,embed:'https://www.google.com/maps?q='+d+'&output=embed'}}
