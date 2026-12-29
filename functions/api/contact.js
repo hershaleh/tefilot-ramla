@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   const issueBody = "**שם:** " + name + "\n\n**פרטי חזרה:** " + (reply || "לא נמסרו") + "\n\n**תאריך:** " + date + "\n\n---\n\n" + message;
   const r = await github("/repos/" + OWNER + "/" + PRIVATE_REPO + "/issues", env, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, body: issueBody, labels: ["פנייה מהאתר"] })
+    body: JSON.stringify({ title, body: issueBody,  })
   });
   if (!r.ok) return fail("לא ניתן לשלוח את הפנייה כרגע. נסו שוב מאוחר יותר.", 502);
   return json({ ok: true });
