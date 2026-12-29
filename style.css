@@ -318,3 +318,33 @@ dialog.editor-modal[open]{display:block!important;visibility:visible!important;o
 dialog.editor-modal::backdrop{background:rgba(7,24,29,.78);backdrop-filter:blur(9px)}
 dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:24px!important;background:#fff!important}
 @media(max-width:650px){dialog.editor-modal{width:100vw!important;height:100dvh!important;max-height:100dvh!important}dialog.editor-modal .editor-panel{border-radius:0!important}}
+
+/* Feature pack: maps, favorites, special schedules, urgent notices and admin tools */
+.extra-filter{border:1px solid #e3e9e2;border-radius:999px;padding:11px 15px;background:#fff;color:#29443f;font:inherit}
+.favorite-button{margin-inline-start:auto;border:1px solid #eadfce;background:#fff8ed;color:#b17b35;border-radius:50%;width:40px;height:40px;font-size:23px;cursor:pointer;transition:transform .25s,background .25s}
+.favorite-button.is-favorite{background:#fff0e8;color:#c34e36;transform:scale(1.08)}
+.synagogue-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:15px;border-top:1px solid #edf0eb}
+.location-button,.share-button{border:1px solid #dce6dc;background:#f7faf6;color:#244a40;border-radius:10px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}
+.location-button{background:#eaf2eb;border-color:#d4e4d5}
+.contact-link{display:inline-block;margin:0 0 10px;color:#376d5b;text-decoration:none;font-weight:700}
+.special-times{margin-top:16px;padding:14px 16px;border-radius:13px;background:#fbf6eb;border:1px solid #f0e5cb}
+.special-times>b{display:block;color:#86683c;margin-bottom:8px}
+.special-time-item{padding:8px 0;border-top:1px dashed #e5d7b8}
+.special-time-item span{margin-inline-start:10px;color:#8b887c;font-size:12px}
+.special-time-item p{margin:4px 0 0;color:#58665d;font-size:13px}
+.urgent-notice{border:1px solid #e7b4a9!important;background:linear-gradient(120deg,#fff5f1,#fff)!important}
+.urgent-notice .notice-mark{background:#a83f32!important;color:white!important}
+.map-modal{position:fixed;inset:0;margin:auto;padding:0;width:min(900px,calc(100vw - 28px));max-width:900px;height:min(88dvh,850px);border:0;border-radius:24px;overflow:hidden;background:transparent;color:inherit}
+.map-modal:not([open]){display:none}.map-modal::backdrop{background:#071b20c9;backdrop-filter:blur(8px)}
+.map-modal-panel{height:100%;overflow:auto;background:#fff;padding:28px;position:relative;box-shadow:0 25px 90px #06191f55}
+.map-modal-heading h2{font-size:27px;margin:5px 0}.map-modal-heading p{color:#718078;margin:0 0 18px}
+.map-modal iframe{width:100%;height:min(48vh,440px);border:0;border-radius:15px;background:#eef2ed}
+.map-close{position:absolute;top:20px;left:20px;z-index:2}
+.map-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.map-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:11px;padding:13px 18px;background:#173c42;color:white;font-weight:800;transition:transform .2s,box-shadow .2s}
+.map-actions a:hover{transform:translateY(-3px);box-shadow:0 9px 20px #173c4230}
+.special-time-editor{padding:20px;background:#fafbf8;border:1px solid #e7ece5;border-radius:16px}.special-time-editor>.field{margin-bottom:14px}
+.visibility-setting{margin:18px 0}
+.import-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce4dc;border-radius:10px;padding:10px 14px;background:#fff;color:#29443f;font-weight:700;cursor:pointer}
+.empty-upcoming{grid-column:1/-1;color:#74847b;background:#f8faf7;padding:20px;border-radius:14px}
+@media(max-width:650px){.map-modal{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.map-modal-panel{padding:24px 16px}.map-modal iframe{height:48dvh}.map-actions a{flex:1 1 100%}.extra-filter{width:100%}}
