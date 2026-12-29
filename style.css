@@ -438,3 +438,6 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
 /* Separate weekday and Shabbat prayer tabs */
 .shabbat-prayers{margin-top:16px;padding:15px;border:1px solid #e3eae2;border-radius:15px;background:#fbfcfa}.shabbat-tabs{display:flex;gap:8px;margin-bottom:12px;padding:4px;border-radius:12px;background:#edf2ed}.shabbat-tab{flex:1;border:0;border-radius:9px;padding:10px 12px;background:transparent;color:#52665b;font:inherit;font-weight:800;cursor:pointer;transition:background .2s,box-shadow .2s,transform .2s}.shabbat-tab.active{background:#fff;color:#285744;box-shadow:0 2px 9px #193b2818}.shabbat-tab:hover{transform:translateY(-1px)}.shabbat-panel[hidden]{display:none!important}.shabbat-panel .prayer-row{padding:7px 0}.shabbat-edit-grid{margin-bottom:26px}.shabbat-section-title{margin-top:28px}
 @media(max-width:650px){.shabbat-prayers{padding:11px}.shabbat-tab{font-size:12px;padding:10px 6px}}
+
+
+.map-resolver-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}.map-resolver-status{font-size:13px;color:#53665c;line-height:1.6}.map-help{flex-basis:100%;font-size:13px;color:#5c6d63}.map-help summary{cursor:pointer;font-weight:700;color:#315b46}.map-help p{margin:8px 0 0;line-height:1.7}.map-resolver-tools button:disabled{opacity:.65;cursor:wait}
