@@ -489,3 +489,19 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
  .notice-card:has(> .notice-image)>.content-card-body h3{font-size:16px;line-height:1.35;margin-bottom:5px}
  .notice-card:has(> .notice-image)>.content-card-body p{font-size:12px;line-height:1.5;margin:3px 0}
 }
+
+/* Shared admin authentication */
+.admin-login[hidden],.admin-shell[hidden]{display:none!important}
+.admin-login{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 15% 15%,rgba(206,169,94,.16),transparent 32%),linear-gradient(145deg,#0d2630,#183b43)}
+.admin-login-card{width:min(100%,440px);padding:42px;border:1px solid rgba(255,255,255,.12);border-radius:26px;background:#fff;box-shadow:0 28px 90px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:16px;text-align:right}
+.admin-login-mark{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#f5eddf;color:#a57b35;font-size:30px}
+.admin-login-card h1{margin:0;color:#18343b;font-size:30px}
+.admin-login-card>p{margin:0;color:#68777a;line-height:1.7}
+.admin-login-card .field{display:grid;gap:8px}
+.admin-login-card input{width:100%;min-height:52px;border:1px solid #d8e0df;border-radius:12px;padding:12px 14px;font:inherit}
+.admin-login-card .primary-button{width:100%;justify-content:center;min-height:52px}
+#admin-login-error{min-height:22px;color:#b33b36;font-size:14px}
+.admin-login-card>a{color:#527077;text-align:center;text-decoration:none}
+.admin-user{gap:12px}
+#admin-logout{white-space:nowrap}
+@media(max-width:560px){.admin-login-card{padding:28px 22px;border-radius:20px}}
