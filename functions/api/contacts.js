@@ -8,7 +8,7 @@ function parseIssue(issue) {
 }
 export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(request, env))) return fail("נדרשת התחברות מנהל.", 401);
-  const r = await github("/repos/" + OWNER + "/" + PRIVATE_REPO + "/issues?state=all&per_page=100&sort=created&direction=desc", env);
+  const r = await github("/repos/" + OWNER + "/" + PRIVATE_REPO + "/issues?state=open&per_page=100&sort=created&direction=desc", env);
   if (!r.ok) return fail("לא ניתן לטעון פניות. ודאו שהמאגר הפרטי וההרשאות הוגדרו.", 502);
   const issues = (await r.json()).filter(x => !x.pull_request);
   return json(issues.map(parseIssue));
