@@ -76,5 +76,21 @@ $('import-file').addEventListener('change',async e=>{const f=e.target.files[0];i
 async function load(){const login=$('admin-login'),app=$('admin-app');try{const session=await fetch('/api/session',{cache:'no-store'}),state=await session.json();if(!state.authenticated){login.hidden=false;app.hidden=true;return;}login.hidden=true;app.hidden=false;const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw new Error('לא ניתן לטעון את נתוני האתר.');data=await r.json();const saved=localStorage.getItem(STORAGE_KEY);if(saved){try{const legacy=JSON.parse(saved),old=Array.isArray(legacy)?{synagogues:legacy}:legacy;if(Array.isArray(old.synagogues)&&old.synagogues.some(x=>!String(x.id||'').startsWith('sample-'))&&confirm('נמצאו נתונים ישנים שנשמרו בדפדפן הזה. האם להעביר אותם למערכת המשותפת? פעולה זו תחליף את הנתונים המשותפים באתר.')){data={synagogues:old.synagogues,notices:Array.isArray(old.notices)?old.notices:[],settings:old.settings||{noticesEnabled:false}};await uploadEmbeddedImages(data);await save();}}catch(error){showToast(error.message||'לא ניתן להעביר את הנתונים הישנים.');}}renderAll();await renderContacts();}catch(error){login.hidden=false;app.hidden=true;$('admin-login-error').textContent=error.message||'שגיאה בטעינת המערכת.';}}
 resetSynagogueForm();
 $('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('admin-login-form').querySelector('[type=submit]');button.disabled=true;$('admin-login-error').textContent='';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('admin-password').value})}),p=await r.json();if(!r.ok)throw new Error(p.error||'ההתחברות נכשלה.');$('admin-password').value='';await load();}catch(error){$('admin-login-error').textContent=error.message;}finally{button.disabled=false;}});
+$('password-change-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('[type=submit]'),message=$('password-change-message');
+ const current=$('current-admin-password').value,next=$('new-admin-password').value,confirmPassword=$('confirm-admin-password').value;
+ message.textContent='';
+ if(next!==confirmPassword){message.textContent='אימות הסיסמה החדשה אינו תואם.';return;}
+ if(next.length<12){message.textContent='הסיסמה החדשה חייבת להכיל לפחות 12 תווים.';return;}
+ button.disabled=true;button.textContent='שומר…';
+ try{
+  const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword:current,newPassword:next})});
+  const result=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(result.error||'החלפת הסיסמה נכשלה.');
+  form.reset();message.textContent='הסיסמה הוחלפה בהצלחה. בפעם הבאה יש להיכנס עם הסיסמה החדשה.';
+ }catch(error){message.textContent=error.message;}
+ finally{button.disabled=false;button.textContent='שמירת סיסמה חדשה';}
+});
 $('admin-logout').addEventListener('click',async()=>{await fetch('/api/session',{method:'POST'});location.reload();});
 load();
