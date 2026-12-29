@@ -20,6 +20,25 @@ function renderNotices(){ $('notice-table').innerHTML=data.notices.map(x=>'<arti
 function renderAll(){renderSynagogues();renderNotices();$('notices-enabled').checked=data.settings.noticesEnabled===true;const enabled=data.settings.noticesEnabled===true;$('notice-form').hidden=!enabled;$('notice-table').hidden=!enabled;if(editingId)renderLessons();}
 function resetNotice(){ $('notice-form').reset();$('notice-urgent').checked=false;$('notice-id').value='';$('notice-cancel').hidden=true;$('notice-form').querySelector('[type=submit]').textContent='＋ שמירת מודעה';}
 function editNotice(id){const x=data.notices.find(n=>n.id===id);if(!x)return;$('notice-id').value=id;$('notice-urgent').checked=x.urgent===true;$('notice-title').value=x.title||'';$('notice-date').value=x.date||'';$('notice-body').value=x.body||'';$('notice-cancel').hidden=false;$('notice-form').querySelector('[type=submit]').textContent='✓ עדכון מודעה';$('notice-form').scrollIntoView({behavior:'smooth',block:'center'});}
+async function resolveGoogleMapLink(){
+ const url=$('map-url').value.trim(),status=$('map-resolver-status'),button=$('resolve-map-link');
+ if(!url){status.textContent='קודם יש להדביק קישור Google Maps.';return;}
+ button.disabled=true;button.textContent='מזהה מיקום…';status.textContent='מנסה לפתוח את קישור השיתוף ולחלץ ממנו קואורדינטות…';
+ try{
+  const response=await fetch('/api/resolve-map?url='+encodeURIComponent(url),{headers:{Accept:'application/json'}});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'לא ניתן לחלץ את המיקום מהקישור.');
+  if(result.latitude&&result.longitude){
+   $('latitude').value=result.latitude;$('longitude').value=result.longitude;
+   status.textContent='המיקום זוהה בהצלחה: '+result.latitude+', '+result.longitude+'. הקואורדינטות יישמרו עם בית הכנסת.';
+  }else if(result.query){status.textContent='זוהה יעד בשם "'+result.query+'", אך לא נמצאו קואורדינטות מדויקות. אפשר להשלים ידנית.';}
+  else throw new Error('לא נמצאו קואורדינטות בקישור הזה.');
+ }catch(error){status.textContent=error.message+' אפשר להשתמש בהדרכה שמתחת לשדה.';}
+ finally{button.disabled=false;button.textContent='⌖ זיהוי קואורדינטות מהקישור';}
+}
+$('resolve-map-link').addEventListener('click',resolveGoogleMapLink);
+$('map-url').addEventListener('change',resolveGoogleMapLink);
+$('map-url').addEventListener('paste',()=>setTimeout(resolveGoogleMapLink,250));
 $('form').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||uid(),name:$('name').value.trim(),address:$('address').value.trim(),nusach:$('nusach').value,notes:$('notes').value.trim(),mapUrl:$('map-url').value.trim(),wazeUrl:$('waze-url').value.trim(),phone:$('phone').value.trim(),latitude:$('latitude').value.trim(),longitude:$('longitude').value.trim(),visible:$('synagogue-visible').checked,specialTimes:readSpecialTimes(),prayers:{'שחרית':readTimes('shacharit'),'מנחה':readTimes('mincha'),'ערבית':readTimes('maariv')},shabbatPrayers:{'שחרית':readTimes('shabbat-shacharit'),'מנחה':readTimes('shabbat-mincha'),'ערבית':readTimes('shabbat-maariv')},lessons:(data.synagogues.find(x=>x.id===editingId)?.lessons)||[]};if(editingId)data.synagogues=data.synagogues.map(x=>x.id===editingId?record:x);else data.synagogues.push(record);editingId=record.id;save();$('editor-title').textContent='עריכת בית כנסת';$('editor-mode').textContent='נשמר';$('cancel-edit').hidden=false;renderLessons();closeEditor();showToast('פרטי בית הכנסת נשמרו');});
 $('synagogue-table').addEventListener('click',e=>{const a=e.target.closest('[data-edit-syn]'),d=e.target.closest('[data-del-syn]'),dup=e.target.closest('[data-duplicate-syn]'),pre=e.target.closest('[data-preview-syn]'),up=e.target.closest('[data-move-up]'),down=e.target.closest('[data-move-down]');if(a)editSynagogue(a.dataset.editSyn);if(dup){const src=data.synagogues.find(x=>x.id===dup.dataset.duplicateSyn);if(src){const copy=JSON.parse(JSON.stringify(src));copy.id=uid();copy.name=(copy.name||'בית כנסת')+' – עותק';data.synagogues.push(copy);save();showToast('נוצר עותק לעריכה');}}if(pre)window.open('index.html?synagogue='+encodeURIComponent(pre.dataset.previewSyn)+'&preview=1','_blank','noopener');const moveId=up?.dataset.moveUp||down?.dataset.moveDown;if(moveId){const pos=data.synagogues.findIndex(x=>x.id===moveId),next=pos+(up?-1:1);if(pos>=0&&next>=0&&next<data.synagogues.length){[data.synagogues[pos],data.synagogues[next]]=[data.synagogues[next],data.synagogues[pos]];save();}}if(d&&confirm('למחוק את בית הכנסת?')){data.synagogues=data.synagogues.filter(x=>x.id!==d.dataset.delSyn);save();showToast('בית הכנסת נמחק');}});
 $('new-synagogue').addEventListener('click',()=>{resetSynagogueForm();openEditor();});
