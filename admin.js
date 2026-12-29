@@ -1,159 +1,32 @@
-const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'ramla-prayers';
-const prayerMap = { shacharit: 'שחרית', mincha: 'מנחה', maariv: 'ערבית' };
-let data = [];
-let editingId = null;
-let toastTimer;
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-}
-function readTimes(key) {
-  return [...document.querySelectorAll('#' + key + '-times input[type="time"]')].map(input => input.value).filter(Boolean).sort();
-}
-function showToast(message) {
-  $('toast').textContent = message;
-  $('toast').classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
-}
-function saveLocal() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  render();
-}
-function addTimeInput(key, value = '') {
-  const row = document.createElement('div');
-  row.className = 'time-input-row';
-  row.innerHTML = '<input type="time" aria-label="שעת תפילה"><button type="button" class="remove-time" aria-label="הסרת שעה">×</button>';
-  row.querySelector('input').value = value;
-  row.querySelector('.remove-time').addEventListener('click', () => {
-    row.classList.add('removing');
-    setTimeout(() => row.remove(), 170);
-  });
-  $(key + '-times').appendChild(row);
-}
-function setTimes(key, values = []) {
-  $(key + '-times').innerHTML = '';
-  (values.length ? values : ['']).forEach(value => addTimeInput(key, value));
-}
-function resetForm() {
-  editingId = null;
-  $('form').reset();
-  $('record-id').value = '';
-  $('editor-title').textContent = 'הוספת בית כנסת';
-  $('editor-mode').textContent = 'רשומה חדשה';
-  $('cancel-edit').hidden = true;
-  Object.keys(prayerMap).forEach(key => setTimes(key));
-}
-function editRecord(id) {
-  const record = data.find(item => item.id === id);
-  if (!record) return;
-  editingId = id;
-  $('record-id').value = id;
-  $('name').value = record.name || '';
-  $('address').value = record.address || '';
-  $('nusach').value = record.nusach || '';
-  $('notes').value = record.notes || '';
-  setTimes('shacharit', record.prayers?.['שחרית'] || []);
-  setTimes('mincha', record.prayers?.['מנחה'] || []);
-  setTimes('maariv', record.prayers?.['ערבית'] || []);
-  $('editor-title').textContent = 'עריכת בית כנסת';
-  $('editor-mode').textContent = 'עריכת רשומה';
-  $('cancel-edit').hidden = false;
-  $('editor').scrollIntoView({behavior:'smooth', block:'start'});
-  $('name').focus({preventScroll:true});
-}
-function render() {
-  const query = $('admin-search').value.trim().toLocaleLowerCase('he');
-  const filtered = data.filter(item => [item.name,item.address,item.nusach].join(' ').toLocaleLowerCase('he').includes(query));
-  $('sidebar-count').textContent = data.length;
-  $('table-count').textContent = `${filtered.length} מתוך ${data.length} רשומות`;
-  $('stat-synagogues').textContent = data.length;
-  $('stat-addresses').textContent = data.filter(item => item.address?.trim()).length;
-  $('stat-prayers').textContent = data.reduce((sum,item) => sum + Object.values(item.prayers || {}).reduce((n,times) => n + (times || []).length,0),0);
-  $('synagogue-table').innerHTML = filtered.map((item,index) => {
-    const prayerCount = Object.values(item.prayers || {}).reduce((n,times)=>n+(times||[]).length,0);
-    return `<article class="synagogue-row" style="animation-delay:${Math.min(index*45,250)}ms">
-      <div class="synagogue-symbol">⌂</div>
-      <div class="synagogue-main"><b>${escapeHtml(item.name || 'ללא שם')}</b><small>${escapeHtml(item.address || 'לא הוזנה כתובת')}</small></div>
-      <span class="row-nusach">${escapeHtml(item.nusach || 'נוסח לא צוין')}</span>
-      <span class="row-prayers"><b>${prayerCount}</b> שעות תפילה</span>
-      <div class="row-actions"><button type="button" class="row-edit" data-edit="${escapeHtml(item.id)}">עריכה</button><button type="button" class="row-delete" data-delete="${escapeHtml(item.id)}" aria-label="מחיקה">×</button></div>
-    </article>`;
-  }).join('');
-  $('admin-empty').hidden = filtered.length !== 0;
-  $('synagogue-table').hidden = filtered.length === 0;
-}
-function deleteRecord(id) {
-  const record = data.find(item => item.id === id);
-  if (!record || !confirm(`למחוק את "${record.name}"? הפעולה תשפיע על הנתונים השמורים בדפדפן הזה.`)) return;
-  data = data.filter(item => item.id !== id);
-  if (editingId === id) resetForm();
-  saveLocal();
-  showToast('בית הכנסת נמחק מהרשימה');
-}
-async function loadData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved !== null) {
-    try { data = JSON.parse(saved) || []; } catch { data = []; }
-  } else {
-    try {
-      const response = await fetch('data.json', {cache:'no-store'});
-      const initial = await response.json();
-      data = Array.isArray(initial.synagogues) ? initial.synagogues : [];
-    } catch { data = []; }
-  }
-  render();
-}
-$('form').addEventListener('submit', event => {
-  event.preventDefault();
-  const name = $('name').value.trim();
-  if (!name) return;
-  const wasEditing = Boolean(editingId);
-  const record = {
-    id: editingId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
-    name,
-    address: $('address').value.trim(),
-    nusach: $('nusach').value,
-    notes: $('notes').value.trim(),
-    prayers: {
-      'שחרית': readTimes('shacharit'),
-      'מנחה': readTimes('mincha'),
-      'ערבית': readTimes('maariv')
-    }
-  };
-  if (editingId) data = data.map(item => item.id === editingId ? record : item);
-  else data.push(record);
-  saveLocal();
-  resetForm();
-  showToast(wasEditing ? 'פרטי בית הכנסת עודכנו' : 'בית הכנסת נוסף בהצלחה');
-  $('synagogue-management').scrollIntoView({behavior:'smooth'});
-});
-$('synagogue-table').addEventListener('click', event => {
-  const edit = event.target.closest('[data-edit]');
-  const remove = event.target.closest('[data-delete]');
-  if (edit) editRecord(edit.dataset.edit);
-  if (remove) deleteRecord(remove.dataset.delete);
-});
-$('new-synagogue').addEventListener('click', () => {
-  resetForm();
-  $('editor').scrollIntoView({behavior:'smooth'});
-  $('name').focus({preventScroll:true});
-});
-$('cancel-edit').addEventListener('click', () => { resetForm(); showToast('העריכה בוטלה'); });
-$('admin-search').addEventListener('input', render);
-document.querySelectorAll('.add-time').forEach(button => button.addEventListener('click', () => {
-  addTimeInput(button.dataset.prayer);
-  const inputs = $(button.dataset.prayer + '-times').querySelectorAll('input');
-  inputs[inputs.length-1].focus();
-}));
-$('export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({synagogues:data},null,2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url; link.download = 'tefilot-ramla-backup.json'; link.click();
-  URL.revokeObjectURL(url);
-  showToast('קובץ הגיבוי מוכן להורדה');
-});
-resetForm();
-loadData();
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='ramla-prayers',prayerMap={shacharit:'שחרית',mincha:'מנחה',maariv:'ערבית'};
+let data={synagogues:[],lessons:[],notices:[],settings:{noticesEnabled:false}},editingId=null,toastTimer;
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());}
+function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600);}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll();}
+function readTimes(key){return [...document.querySelectorAll('#'+key+'-times input[type="time"]')].map(x=>x.value).filter(Boolean).sort();}
+function addTime(key,value=''){const row=document.createElement('div');row.className='time-input-row';row.innerHTML='<input type="time" aria-label="שעת תפילה"><button type="button" class="remove-time" aria-label="הסרת שעה">×</button>';row.querySelector('input').value=value;row.querySelector('button').addEventListener('click',()=>{row.classList.add('removing');setTimeout(()=>row.remove(),170);});$(key+'-times').appendChild(row);}
+function setTimes(key,values=[]){$(key+'-times').innerHTML='';(values.length?values:['']).forEach(v=>addTime(key,v));}
+function resetSynagogueForm(){editingId=null;$('form').reset();$('record-id').value='';$('editor-title').textContent='הוספת בית כנסת';$('editor-mode').textContent='רשומה חדשה';$('cancel-edit').hidden=true;Object.keys(prayerMap).forEach(k=>setTimes(k));}
+function editSynagogue(id){const r=data.synagogues.find(x=>x.id===id);if(!r)return;editingId=id;$('record-id').value=id;$('name').value=r.name||'';$('address').value=r.address||'';$('nusach').value=r.nusach||'';$('notes').value=r.notes||'';setTimes('shacharit',r.prayers?.['שחרית']||[]);setTimes('mincha',r.prayers?.['מנחה']||[]);setTimes('maariv',r.prayers?.['ערבית']||[]);$('editor-title').textContent='עריכת בית כנסת';$('editor-mode').textContent='עריכת רשומה';$('cancel-edit').hidden=false;$('editor').scrollIntoView({behavior:'smooth'});}
+function renderSynagogues(){const q=$('admin-search').value.trim().toLocaleLowerCase('he'),items=data.synagogues.filter(x=>[x.name,x.address,x.nusach].join(' ').toLocaleLowerCase('he').includes(q));$('sidebar-count').textContent=data.synagogues.length;$('table-count').textContent=items.length+' מתוך '+data.synagogues.length+' רשומות';$('stat-synagogues').textContent=data.synagogues.length;$('stat-addresses').textContent=data.synagogues.filter(x=>x.address?.trim()).length;$('stat-prayers').textContent=data.synagogues.reduce((n,x)=>n+Object.values(x.prayers||{}).reduce((a,t)=>a+(t||[]).length,0),0);$('synagogue-table').innerHTML=items.map(x=>'<article class="synagogue-row"><div class="synagogue-symbol">⌂</div><div class="synagogue-main"><b>'+esc(x.name||'ללא שם')+'</b><small>'+esc(x.address||'לא הוזנה כתובת')+'</small></div><span class="row-nusach">'+esc(x.nusach||'נוסח לא צוין')+'</span><span class="row-prayers">'+Object.values(x.prayers||{}).reduce((n,t)=>n+(t||[]).length,0)+' שעות תפילה</span><div class="row-actions"><button class="row-edit" data-edit-syn="'+esc(x.id)+'">עריכה</button><button class="row-delete" data-del-syn="'+esc(x.id)+'">×</button></div></article>').join('');$('admin-empty').hidden=items.length>0;$('synagogue-table').hidden=!items.length;}
+function renderContentList(type){const isLesson=type==='lesson',items=isLesson?data.lessons:data.notices,target=$(isLesson?'lesson-table':'notice-table');target.innerHTML=items.map(x=>'<article class="managed-content"><div><b>'+esc(x.title)+'</b><small>'+esc(isLesson?[x.teacher,x.location,x.schedule].filter(Boolean).join(' · '):x.date||x.body)+'</small></div><div class="row-actions"><button class="row-edit" data-edit-'+type+'="'+esc(x.id)+'">עריכה</button><button class="row-delete" data-del-'+type+'="'+esc(x.id)+'">×</button></div></article>').join('')||'<p class="list-empty">עדיין לא נוספו '+(isLesson?'שיעורים':'מודעות')+'.</p>';}
+function renderAll(){renderSynagogues();renderContentList('lesson');renderContentList('notice');$('notices-enabled').checked=data.settings.noticesEnabled===true;}
+function resetContentForm(type){const lesson=type==='lesson';$(type+'-form').reset();$(type+'-id').value='';$(type+'-cancel').hidden=true;}
+function editContent(type,id){const lesson=type==='lesson',item=(lesson?data.lessons:data.notices).find(x=>x.id===id);if(!item)return;$(type+'-id').value=id;if(lesson){$('lesson-title').value=item.title||'';$('lesson-teacher').value=item.teacher||'';$('lesson-location').value=item.location||'';$('lesson-schedule').value=item.schedule||'';$('lesson-details').value=item.details||'';}else{$('notice-title').value=item.title||'';$('notice-date').value=item.date||'';$('notice-body').value=item.body||'';}$(type+'-cancel').hidden=false;$(type+'-form').scrollIntoView({behavior:'smooth',block:'center'});}
+function deleteItem(type,id){const lesson=type==='lesson',arr=lesson?data.lessons:data.notices,item=arr.find(x=>x.id===id);if(!item||!confirm('למחוק את "'+item.title+'"?'))return;if(lesson)data.lessons=arr.filter(x=>x.id!==id);else data.notices=arr.filter(x=>x.id!==id);save();showToast('הפריט נמחק');}
+$('form').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||uid(),name:$('name').value.trim(),address:$('address').value.trim(),nusach:$('nusach').value,notes:$('notes').value.trim(),prayers:{'שחרית':readTimes('shacharit'),'מנחה':readTimes('mincha'),'ערבית':readTimes('maariv')}};if(editingId)data.synagogues=data.synagogues.map(x=>x.id===editingId?record:x);else data.synagogues.push(record);save();resetSynagogueForm();showToast('פרטי בית הכנסת נשמרו');});
+$('synagogue-table').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-syn]'),del=e.target.closest('[data-del-syn]');if(edit)editSynagogue(edit.dataset.editSyn);if(del&&confirm('למחוק את בית הכנסת?')){data.synagogues=data.synagogues.filter(x=>x.id!==del.dataset.delSyn);save();showToast('בית הכנסת נמחק');}});
+$('new-synagogue').addEventListener('click',()=>{resetSynagogueForm();$('editor').scrollIntoView({behavior:'smooth'});});
+$('cancel-edit').addEventListener('click',()=>{resetSynagogueForm();showToast('העריכה בוטלה');});$('admin-search').addEventListener('input',renderSynagogues);
+document.querySelectorAll('.add-time').forEach(b=>b.addEventListener('click',()=>{addTime(b.dataset.prayer);const inputs=$(b.dataset.prayer+'-times').querySelectorAll('input');inputs[inputs.length-1].focus();}));
+$('lesson-form').addEventListener('submit',e=>{e.preventDefault();const id=$('lesson-id').value||uid(),item={id,title:$('lesson-title').value.trim(),teacher:$('lesson-teacher').value.trim(),location:$('lesson-location').value.trim(),schedule:$('lesson-schedule').value.trim(),details:$('lesson-details').value.trim()},i=data.lessons.findIndex(x=>x.id===id);if(i<0)data.lessons.push(item);else data.lessons[i]=item;save();resetContentForm('lesson');showToast('השיעור נשמר');});
+$('notice-form').addEventListener('submit',e=>{e.preventDefault();const id=$('notice-id').value||uid(),item={id,title:$('notice-title').value.trim(),date:$('notice-date').value.trim(),body:$('notice-body').value.trim()},i=data.notices.findIndex(x=>x.id===id);if(i<0)data.notices.push(item);else data.notices[i]=item;save();resetContentForm('notice');showToast('המודעה נשמרה');});
+$('lesson-table').addEventListener('click',e=>{const a=e.target.closest('[data-edit-lesson]'),d=e.target.closest('[data-del-lesson]');if(a)editContent('lesson',a.dataset.editLesson);if(d)deleteItem('lesson',d.dataset.delLesson);});
+$('notice-table').addEventListener('click',e=>{const a=e.target.closest('[data-edit-notice]'),d=e.target.closest('[data-del-notice]');if(a)editContent('notice',a.dataset.editNotice);if(d)deleteItem('notice',d.dataset.delNotice);});
+$('lesson-cancel').addEventListener('click',()=>resetContentForm('lesson'));$('notice-cancel').addEventListener('click',()=>resetContentForm('notice'));
+$('notices-enabled').addEventListener('change',e=>{data.settings.noticesEnabled=e.target.checked;save();showToast(e.target.checked?'אזור המודעות הופעל':'אזור המודעות הוסתר');});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tefilot-ramla-backup.json';a.click();URL.revokeObjectURL(url);showToast('קובץ הגיבוי מוכן');});
+async function load(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved!==null){const parsed=JSON.parse(saved);data={...data,...parsed,settings:{noticesEnabled:false,...(parsed.settings||{})}};}else{const r=await fetch('data.json',{cache:'no-store'}),initial=await r.json();data={...data,...initial,settings:{noticesEnabled:false,...(initial.settings||{})}};}}catch(e){data={synagogues:[],lessons:[],notices:[],settings:{noticesEnabled:false}};}renderAll();}
+resetSynagogueForm();load();
