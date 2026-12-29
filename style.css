@@ -348,3 +348,5 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
 .import-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dce4dc;border-radius:10px;padding:10px 14px;background:#fff;color:#29443f;font-weight:700;cursor:pointer}
 .empty-upcoming{grid-column:1/-1;color:#74847b;background:#f8faf7;padding:20px;border-radius:14px}
 @media(max-width:650px){.map-modal{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.map-modal-panel{padding:24px 16px}.map-modal iframe{height:48dvh}.map-actions a{flex:1 1 100%}.extra-filter{width:100%}}
+
+.map-actions a[hidden]{display:none!important}.synagogue-row .row-actions{flex-wrap:wrap;justify-content:flex-end}.synagogue-row .row-actions button{white-space:nowrap}@media(max-width:760px){.synagogue-row .row-actions{grid-column:2;justify-content:flex-start}.synagogue-row .row-actions button{font-size:11px;padding:7px 9px}}
