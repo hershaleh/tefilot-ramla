@@ -43,10 +43,16 @@ export async function github(path, env, options = {}) {
   });
 }
 export async function getSiteData(env) {
-  const r = await fetch("https://raw.githubusercontent.com/" + OWNER + "/" + SITE_REPO + "/main/data.json", { cf: { cacheTtl: 30, cacheEverything: true } });
-  if (!r.ok) throw new Error("Could not read site data");
-  const data = await r.json();
-  return normalizeData(data);
+  const path = "/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/site-data.json";
+  const r = await github(path, env);
+  if (r.status === 404) {
+    const seed = await fetch("https://raw.githubusercontent.com/" + OWNER + "/" + SITE_REPO + "/main/data.json");
+    if (!seed.ok) throw new Error("Could not read initial site data");
+    return normalizeData(await seed.json());
+  }
+  if (!r.ok) throw new Error("Could not read private site data (" + r.status + ")");
+  const file = await r.json();
+  return normalizeData(JSON.parse(decodeContent(file.content)));
 }
 export function normalizeData(data) {
   return {
@@ -56,19 +62,21 @@ export function normalizeData(data) {
   };
 }
 export async function saveSiteData(data, env) {
-  const path = "/repos/" + OWNER + "/" + SITE_REPO + "/contents/data.json";
+  const path = "/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/site-data.json";
   const current = await github(path, env);
-  if (!current.ok) throw new Error("Could not read current data.json (" + current.status + ")");
-  const currentFile = await current.json();
+  let sha;
+  if (current.ok) sha = (await current.json()).sha;
+  else if (current.status !== 404) throw new Error("Could not read current private data (" + current.status + ")");
+  const body = {
+    message: "Update community site data",
+    content: encodeText(JSON.stringify(normalizeData(data), null, 2)),
+    branch: "main"
+  };
+  if (sha) body.sha = sha;
   const r = await github(path, env, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: "Update community site data",
-      content: encodeText(JSON.stringify(normalizeData(data), null, 2)),
-      sha: currentFile.sha,
-      branch: "main"
-    })
+    body: JSON.stringify(body)
   });
   if (r.status === 409 || r.status === 422) throw new Error("CONFLICT");
   if (!r.ok) throw new Error("GitHub save failed (" + r.status + "): " + (await r.text()).slice(0, 300));
