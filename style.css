@@ -308,3 +308,13 @@ dialog.editor-modal .form-actions:last-child{position:sticky;bottom:-32px;backgr
 
 dialog.editor-modal[open]{visibility:visible;opacity:1;pointer-events:auto}
 dialog.editor-modal[open] .editor-panel{transform:none}
+
+
+/* Definitive centered editor dialog: detached from the admin layout and shown in the browser top layer. */
+html:has(dialog.editor-modal[open]),body.modal-open{overflow:hidden!important}
+dialog.editor-modal{position:fixed!important;inset:0!important;margin:auto!important;z-index:2147483000!important;width:min(1180px,calc(100vw - 32px))!important;height:min(92dvh,1000px)!important;max-width:1180px!important;max-height:92dvh!important;padding:0!important;border:0!important;background:transparent!important;overflow:hidden!important;display:block!important;visibility:visible!important}
+dialog.editor-modal:not([open]){display:none!important}
+dialog.editor-modal[open]{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+dialog.editor-modal::backdrop{background:rgba(7,24,29,.78);backdrop-filter:blur(9px)}
+dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;border-radius:24px!important;background:#fff!important}
+@media(max-width:650px){dialog.editor-modal{width:100vw!important;height:100dvh!important;max-height:100dvh!important}dialog.editor-modal .editor-panel{border-radius:0!important}}
