@@ -350,3 +350,17 @@ dialog.editor-modal .editor-panel{width:100%!important;height:100%!important;max
 @media(max-width:650px){.map-modal{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.map-modal-panel{padding:24px 16px}.map-modal iframe{height:48dvh}.map-actions a{flex:1 1 100%}.extra-filter{width:100%}}
 
 .map-actions a[hidden]{display:none!important}.synagogue-row .row-actions{flex-wrap:wrap;justify-content:flex-end}.synagogue-row .row-actions button{white-space:nowrap}@media(max-width:760px){.synagogue-row .row-actions{grid-column:2;justify-content:flex-start}.synagogue-row .row-actions button{font-size:11px;padding:7px 9px}}
+
+/* Repair admin toggles and notice editor layout */
+.admin-body .toggle-setting{display:flex!important;align-items:center!important;gap:14px!important;width:100%;max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.45}
+.admin-body .toggle-setting>input{flex:0 0 auto}
+.admin-body .toggle-setting>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.admin-body .notice-urgent-toggle{margin:0 0 18px!important;padding:12px 16px!important;min-height:0!important;border-radius:11px!important;background:#fff9f5!important;border-color:#f0e2d9!important}
+.admin-body .notice-urgent-toggle b{font-size:14px!important}
+.admin-body .notice-urgent-toggle small{font-size:12px!important}
+.admin-body #notice-form{display:block!important;min-width:0}
+.admin-body #notice-form .form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px!important;align-items:start}
+.admin-body #notice-form .field{display:flex;flex-direction:column;min-width:0;margin:0}
+.admin-body #notice-form .field.wide{grid-column:1/-1}
+.admin-body #notice-form .form-actions{display:flex;justify-content:flex-start;align-items:center;gap:12px;margin-top:22px;padding-top:20px;border-top:1px solid #e8eee8}
+@media(max-width:760px){.admin-body #notice-form .form-grid{grid-template-columns:1fr!important}.admin-body #notice-form .field.wide{grid-column:auto}.admin-body .notice-urgent-toggle{padding:11px 13px!important}}
