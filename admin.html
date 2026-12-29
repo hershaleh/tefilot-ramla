@@ -1,1 +1,70 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ניהול מניינים</title><link rel="stylesheet" href="style.css"></head><body><header><h1>ניהול מניינים ברמלה</h1><p>ממשק בסיסי לעריכת בתי כנסת</p></header><main><p class="card">הגרסה הנוכחית שומרת נתונים בדפדפן המקומי בלבד. עדיין לא מחוברת למסד נתונים משותף. בהמשך נחבר אותה ל־Cloudflare D1 ונוסיף התחברות מנהל.</p><h2>הוספה / עריכה</h2><form id="form"><label>שם בית הכנסת<input id="name" required></label><label>כתובת<input id="address"></label><label>נוסח<input id="nusach"></label><label>הערות<input id="notes"></label><label>שחרית (שעות בפסיק)<input id="shacharit" placeholder="06:30, 07:00"></label><label>מנחה<input id="mincha"></label><label>ערבית<input id="maariv"></label><button>שמירה ברשימה</button></form><h2>הרשימה</h2><div id="items"></div><button id="export">ייצוא data.json</button> <a href="index.html">חזרה לאתר</a><script src="admin.js"></script></main></body></html>
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b36">
+  <title>מרכז הניהול | מניינים ברמלה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="index.html"><span class="brand-mark">✦</span><span><b>מניינים ברמלה</b><small>מרכז ניהול</small></span></a>
+      <div class="sidebar-caption">סביבת עבודה</div>
+      <a class="side-link selected" href="#overview"><span>▦</span> לוח בקרה</a>
+      <a class="side-link" href="#synagogue-management"><span>⌂</span> בתי כנסת <em id="sidebar-count">0</em></a>
+      <a class="side-link" href="#editor"><span>＋</span> הוספת בית כנסת</a>
+      <div class="sidebar-bottom"><div class="sidebar-help-icon">?</div><div><b>צריכים עזרה?</b><small>מדריך קצר למערכת</small></div></div>
+      <a class="back-to-site" href="index.html">↩ &nbsp; חזרה לאתר הציבורי</a>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div><div class="admin-breadcrumb">מניינים ברמלה <span>/</span> ניהול</div><h1>לוח הבקרה</h1></div>
+        <div class="admin-user"><span class="admin-avatar">מ</span><span><b>מנהל האתר</b><small>ממשק ניהול</small></span></div>
+      </header>
+
+      <div class="storage-warning"><span class="warning-symbol">!</span><div><b>מצב הדגמה — השינויים נשמרים בדפדפן הזה בלבד</b><p>המערכת עדיין לא מחוברת למסד נתונים משותף. לפני שימוש אמיתי נחבר שמירה בענן והתחברות מאובטחת.</p></div></div>
+
+      <section id="overview" class="admin-stats">
+        <article class="stat-card"><span class="stat-icon stat-gold">⌂</span><div><small>בתי כנסת במערכת</small><strong id="stat-synagogues">0</strong><em>רשומות במאגר</em></div></article>
+        <article class="stat-card"><span class="stat-icon stat-green">◷</span><div><small>מניינים מוגדרים</small><strong id="stat-prayers">0</strong><em>זמני תפילה שמורים</em></div></article>
+        <article class="stat-card"><span class="stat-icon stat-blue">✎</span><div><small>בתי כנסת עם כתובת</small><strong id="stat-addresses">0</strong><em>פרטי מיקום מלאים</em></div></article>
+      </section>
+
+      <section id="synagogue-management" class="admin-panel">
+        <div class="panel-heading"><div><div class="panel-kicker">ניהול התוכן</div><h2>בתי הכנסת</h2><p>צפו ברשומות, ערכו פרטים ועדכנו זמני תפילה.</p></div><button class="primary-button" id="new-synagogue" type="button"><span>＋</span> בית כנסת חדש</button></div>
+        <div class="table-toolbar"><label class="admin-search"><span>⌕</span><input id="admin-search" type="search" placeholder="חיפוש לפי שם או כתובת…"></label><span id="table-count" class="table-count"></span></div>
+        <div id="synagogue-table" class="synagogue-table"></div>
+        <div id="admin-empty" class="admin-empty" hidden><span>⌕</span><b>לא נמצאו בתי כנסת</b><small>נסו חיפוש אחר או הוסיפו רשומה חדשה.</small></div>
+      </section>
+
+      <section id="editor" class="admin-panel editor-panel">
+        <div class="panel-heading"><div><div class="panel-kicker">פרטי הרשומה</div><h2 id="editor-title">הוספת בית כנסת</h2><p>מלאו את פרטי המקום ואת זמני התפילות הקבועים.</p></div><span class="editor-badge" id="editor-mode">רשומה חדשה</span></div>
+        <form id="form" class="editor-form">
+          <input id="record-id" type="hidden">
+          <div class="form-section-title"><span>01</span><div><b>פרטי בית הכנסת</b><small>המידע שיוצג למתפללים באתר</small></div></div>
+          <div class="form-grid">
+            <label class="field wide"><span>שם בית הכנסת <i>*</i></span><input id="name" required maxlength="100" placeholder="לדוגמה: בית הכנסת המרכזי"></label>
+            <label class="field"><span>כתובת</span><input id="address" maxlength="160" placeholder="רחוב ומספר, רמלה"></label>
+            <label class="field"><span>נוסח תפילה</span><select id="nusach"><option value="">בחירת נוסח</option><option>נוסח ספרדי</option><option>נוסח אשכנז</option><option>נוסח חב״ד</option><option>נוסח עדות המזרח</option><option>נוסח תימן</option><option>אחר</option></select></label>
+            <label class="field wide"><span>הערות למתפללים</span><textarea id="notes" rows="2" maxlength="400" placeholder="הנחיות הגעה, כניסה נגישה, שינויים מיוחדים…"></textarea></label>
+          </div>
+
+          <div class="form-section-title prayer-section-title"><span>02</span><div><b>זמני התפילות</b><small>אפשר להוסיף כמה מניינים בכל תפילה</small></div></div>
+          <div class="prayer-edit-grid">
+            <div class="prayer-edit-card"><div class="prayer-edit-head"><b>☀ שחרית</b><small>תפילת הבוקר</small></div><div class="time-entry" id="shacharit-times"></div><button class="add-time" type="button" data-prayer="shacharit">＋ הוספת שעה</button></div>
+            <div class="prayer-edit-card"><div class="prayer-edit-head"><b>◒ מנחה</b><small>תפילת אחר הצהריים</small></div><div class="time-entry" id="mincha-times"></div><button class="add-time" type="button" data-prayer="mincha">＋ הוספת שעה</button></div>
+            <div class="prayer-edit-card"><div class="prayer-edit-head"><b>☾ ערבית</b><small>תפילת הערב</small></div><div class="time-entry" id="maariv-times"></div><button class="add-time" type="button" data-prayer="maariv">＋ הוספת שעה</button></div>
+          </div>
+          <div class="form-actions"><button class="secondary-button" id="cancel-edit" type="button">ביטול</button><button class="primary-button save-button" type="submit"><span>✓</span> שמירת בית הכנסת</button></div>
+        </form>
+      </section>
+      <footer class="admin-footer"><span>מניינים ברמלה</span><span>מרכז ניהול · גרסת אב־טיפוס</span><button id="export" type="button">⇩ ייצוא גיבוי JSON</button></footer>
+    </main>
+  </div>
+  <div id="toast" class="admin-toast" role="status" aria-live="polite"></div>
+  <script src="admin.js"></script>
+</body></html>
