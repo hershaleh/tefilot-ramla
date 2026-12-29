@@ -91,17 +91,63 @@ async function signature(payload, secret) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
 }
+
+async function passwordDigest(password, salt, iterations = 310000) {
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256));
+}
+function bytesToHex(bytes) { return [...bytes].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function hexToBytes(value) { return Uint8Array.from(String(value).match(/.{2}/g) || [], x => parseInt(x, 16)); }
+async function readAdminAuth(env) {
+  const path = "/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/admin-auth.json";
+  const r = await github(path, env);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("Could not read admin password settings (" + r.status + ")");
+  const file = await r.json();
+  return { config: JSON.parse(decodeContent(file.content)), sha: file.sha };
+}
+export async function verifyAdminPassword(password, env) {
+  const saved = await readAdminAuth(env);
+  if (!saved) {
+    const expected = String(env.ADMIN_PASSWORD || "");
+    const a = new TextEncoder().encode(String(password)), b = new TextEncoder().encode(expected);
+    let diff = a.length ^ b.length;
+    for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] || 0) ^ (b[i] || 0);
+    return !!expected && diff === 0;
+  }
+  const cfg = saved.config;
+  if (!cfg || cfg.algorithm !== "PBKDF2-SHA256" || !cfg.salt || !cfg.hash) return false;
+  const actual = await passwordDigest(String(password), hexToBytes(cfg.salt), Number(cfg.iterations) || 310000);
+  const expected = hexToBytes(cfg.hash);
+  if (actual.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+  return diff === 0;
+}
+export async function updateAdminPassword(password, env) {
+  const path = "/repos/" + OWNER + "/" + PRIVATE_REPO + "/contents/admin-auth.json";
+  const old = await readAdminAuth(env);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iterations = 310000;
+  const hash = await passwordDigest(String(password), salt, iterations);
+  const config = { algorithm: "PBKDF2-SHA256", iterations, salt: bytesToHex(salt), hash: bytesToHex(hash), updatedAt: new Date().toISOString() };
+  const body = { message: "Update administrator password hash", content: encodeText(JSON.stringify(config, null, 2)), branch: "main" };
+  if (old && old.sha) body.sha = old.sha;
+  const r = await github(path, env, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("Could not save new admin password (" + r.status + ")");
+}
+
 export async function makeSession(secret) {
   const payload = b64url(new TextEncoder().encode(JSON.stringify({ exp: Date.now() + 8 * 60 * 60 * 1000 })));
   return payload + "." + b64url(await signature(payload, secret));
 }
 export async function isAdmin(request, env) {
-  if (!env.ADMIN_PASSWORD) return false;
+  if (!env.GITHUB_TOKEN) return false;
   const token = cookieValue(request, "ramla_admin");
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
   try {
-    const expected = await signature(payload, env.ADMIN_PASSWORD);
+    const expected = await signature(payload, env.GITHUB_TOKEN);
     const actual = fromB64url(sig);
     if (actual.length !== expected.length) return false;
     let diff = 0;
