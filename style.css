@@ -305,3 +305,6 @@ dialog.editor-modal .form-actions:last-child{position:sticky;bottom:-32px;backgr
  dialog.editor-modal .form-actions:last-child{bottom:-24px}
 }
 @media(prefers-reduced-motion:reduce){dialog.editor-modal[open]{animation:none}}
+
+dialog.editor-modal[open]{visibility:visible;opacity:1;pointer-events:auto}
+dialog.editor-modal[open] .editor-panel{transform:none}
